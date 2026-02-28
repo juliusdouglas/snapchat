@@ -255,3 +255,22 @@ Head over to the [original repository](https://github.com/ibnaleem/snapscoretrac
 ```
 
 ![GitHub Opensource](https://img.shields.io/badge/open%20source-yes-orange) ![GitHub Maintained](https://img.shields.io/badge/maintained-yes-yellow) ![Last Commit](https://img.shields.io/github/last-commit/ibnaleem/snapscoretracker) ![Commit Activity](https://img.shields.io/github/commit-activity/w/ibnaleem/snapscoretracker) ![Issues](https://img.shields.io/github/issues/ibnaleem/snapscoretracker) ![Forks](https://img.shields.io/github/forks/ibnaleem/snapscoretracker)
+
+## Helper App (Web UI + API)
+If you want a simpler way to log new scores, run the helper app:
+
+```bash
+python3 helper_app.py
+```
+
+Then open `http://localhost:8000` and submit username + snapscore.
+
+You can also use the JSON API endpoint:
+
+```bash
+curl -X POST http://localhost:8000/api/log-score \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alexxmcclain","snapscore":919702,"time":"2026-02-28 18:30:00"}'
+```
+
+This helper app uses the existing tracker logic and writes to `logs/<username>_logs.csv`.

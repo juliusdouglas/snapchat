@@ -30,7 +30,10 @@ class SnapscoreTracker:
             now = datetime.datetime.utcnow()
 
         if isinstance(previous_date, str):
-            date_object = datetime.datetime.strptime(previous_date, "%Y-%m-%d %H:%M:%S")
+            try:
+                date_object = datetime.datetime.fromisoformat(previous_date)
+            except ValueError:
+                date_object = datetime.datetime.strptime(previous_date, "%Y-%m-%d %H:%M:%S")
         else:
             date_object = previous_date
 
@@ -55,18 +58,11 @@ class SnapscoreTracker:
 
         return time_diff_str
 
-    def create_dir(self, username: str, snapscore: int, custom_date=None):
+    def create_dir(self, username: str):
         file_path = f"{self.directory}/{username.lower()}_logs.csv"
-        try:
-            os.makedirs(self.directory)
+        os.makedirs(self.directory, exist_ok=True)
+        if not os.path.exists(file_path):
             open(file_path, "w").close()
-        except FileExistsError:
-            open(file_path, "w").close()
-        
-        if not custom_date:
-            self.add_row(username, snapscore)
-        else:
-            self.add_row(username, snapscore, custom_date)
 
     def add_row(self, username: str, snapscore: int, custom_date=None) -> None:
         file_path = f"{self.directory}/{username.lower()}_logs.csv"
@@ -87,11 +83,11 @@ class SnapscoreTracker:
         if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
             df = pd.read_csv(file_path)
         else:
-            if not custom_date:
-                self.create_dir(username, snapscore)
-            else:
-                self.create_dir(username, snapscore, custom_date)
+            self.create_dir(username)
+            df = pd.DataFrame(columns=columns)
         if df.empty:
+            if custom_date:
+                self.date = datetime.datetime.strptime(custom_date, "%Y-%m-%d %H:%M:%S")
             new_row = {
                 "Date": self.date,
                 "Snapscore": snapscore,
